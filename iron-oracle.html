@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Iron Oracle</title>
+
+<!-- PWA meta tags -->
+<meta name="application-name" content="Iron Oracle">
+<meta name="apple-mobile-web-app-title" content="Iron Oracle">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0b0b">
+<meta name="description" content="Powerlifting plate calculator with 1RM, warmup, RPE, and meet planner">
+
+<!-- Inline manifest as data URI -->
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22Iron%20Oracle%22%2C%22short_name%22%3A%22Iron%20Oracle%22%2C%22description%22%3A%22Powerlifting%20plate%20calculator%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230c0b0b%22%2C%22theme_color%22%3A%22%230c0b0b%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA%2FwD%2FAP%2BgvaeTAAAAuklEQVR4nO3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMBuAABHgAAAABJRU5ErkJggg%3D%3D%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+
+<!-- iOS splash / icon -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230c0b0b'/%3E%3Crect x='16' y='16' width='160' height='160' rx='24' fill='%23C0392B'/%3E%3Crect x='34' y='87' width='124' height='18' rx='5' fill='white'/%3E%3Crect x='50' y='60' width='14' height='72' rx='3' fill='white'/%3E%3Crect x='128' y='60' width='14' height='72' rx='3' fill='white'/%3E%3Crect x='34' y='72' width='20' height='48' rx='3' fill='white'/%3E%3Crect x='138' y='72' width='20' height='48' rx='3' fill='white'/%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0c0b0b;--bg2:#141313;--surf:#1a1919;--surf2:#212020;
+  --brd:#272626;--brd2:#2f2e2e;
+  --red:#C0392B;--red2:#E74C3C;--gold:#C9A84C;
+  --txt:#EDE9E4;--txt2:#68655f;--txt3:#302e2d;
+  --chalk:#DEDAD4;--nav:62px;--r:10px;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif;
+  max-width:430px;margin:0 auto;display:flex;flex-direction:column;height:100%}
+
+header{flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--brd);z-index:50}
+.htop{display:flex;align-items:center;justify-content:space-between;padding:11px 14px 7px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-icon{width:30px;height:30px;background:var(--red);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:17px;height:17px;fill:#fff}
+.logo-name{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--chalk);line-height:1}
+.logo-name em{color:var(--red);font-style:normal}
+.logo-sub{font-family:'Share Tech Mono',monospace;font-size:7.5px;letter-spacing:3px;color:var(--txt2);text-transform:uppercase;margin-top:1px}
+.utog{display:flex;background:var(--surf2);border:1px solid var(--brd2);border-radius:6px;padding:3px;gap:2px}
+.ubtn2{padding:5px 12px;border-radius:4px;border:none;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .15s;background:transparent;color:var(--txt2)}
+.ubtn2.on{background:var(--red);color:#fff}
+
+.tabs-wrap{border-bottom:1px solid var(--brd)}
+.tabs{display:flex;padding:0 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 10px 8px;border:none;background:transparent;color:var(--txt3);font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.tab.on{color:var(--red);border-bottom-color:var(--red)}
+
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:var(--nav)}
+.scr::-webkit-scrollbar{display:none}
+main{padding:10px 12px 24px}
+.sc{display:none}.sc.on{display:block;animation:fu .18s ease}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:14px 14px 20px;margin-bottom:10px}
+.clbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.clbl::after{content:'';flex:1;height:1px;background:var(--brd)}
+
+.wdb{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 0 2px}
+.wn{font-family:'Barlow Condensed',sans-serif;font-size:72px;font-weight:900;color:var(--txt3);line-height:1;letter-spacing:-2px;min-width:90px;text-align:right;transition:color .15s}
+.wn.on{color:var(--red2)}
+.wu{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--txt2);letter-spacing:2px;padding-bottom:9px}
+
+.npad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.nb{background:var(--surf2);border:1px solid var(--brd2);border-radius:8px;padding:14px 8px;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--txt);cursor:pointer;transition:all .08s;text-align:center;user-select:none}
+.nb:active{transform:scale(.96);background:var(--brd2)}
+.nb.del{color:var(--txt2);font-size:20px}
+
+.bbc{background:#111010;border:1px solid var(--brd);border-radius:var(--r);padding:8px 0;margin-bottom:10px;overflow:hidden}
+canvas{width:100%;height:auto;display:block}
+
+.plh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.plh-l{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--txt2)}
+.plh-r{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:1px}
+.pr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--brd)}
+.pr:last-child{border-bottom:none;padding-bottom:6px}
+.pc{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;flex-shrink:0}
+.pm{flex:1;min-width:0}
+.pn{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;color:var(--chalk)}
+.ps{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2);margin-top:2px;display:block}
+.pips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:88px;align-items:center}
+.pip{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.1);flex-shrink:0}
+.pio{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--txt2)}
+.empty{text-align:center;padding:18px 0 6px;color:var(--txt2);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.ei{font-size:28px;display:block;margin-bottom:6px}
+.bdr{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)}
+.bdc{background:var(--surf2);border:1px solid var(--brd2);border-radius:4px;padding:3px 7px}
+
+.rtc{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.rtl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:4px}
+.rtr{display:flex;align-items:baseline;gap:6px}
+.rtv{font-family:'Barlow Condensed',sans-serif;font-size:60px;font-weight:900;color:var(--red2);line-height:1;letter-spacing:-1px}
+.rtu{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--txt2)}
+.rt-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.rt-tag{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;padding:3px 9px;border-radius:4px;border:1px solid rgba(255,255,255,0.1);letter-spacing:.5px}
+.ubtn{width:100%;padding:12px;background:var(--surf2);border:1px solid var(--brd2);border-radius:8px;color:var(--txt2);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
+.ubtn:active{background:var(--brd2)}
+.rpg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.rpb{border-radius:8px;border:1px solid var(--brd2);background:var(--surf2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 12px;gap:5px;cursor:pointer;transition:all .1s;user-select:none;min-height:72px;overflow:visible}
+.rpb:active{transform:scale(.91)}
+.rpc{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;border:2px solid rgba(255,255,255,0.08);flex-shrink:0}
+.rpv{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2);white-space:nowrap;line-height:1.2;text-align:center}
+.clr-btn{width:100%;padding:12px;background:transparent;border:1px solid var(--red);border-radius:8px;color:var(--red);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.clr-btn:active{background:rgba(192,57,43,0.12)}
+
+.oi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.og label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin-bottom:7px}
+.og input,.og select{width:100%;background:var(--surf2);border:1px solid var(--brd2);border-radius:8px;padding:11px 12px;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--chalk);outline:none;transition:border-color .15s;appearance:none;-webkit-appearance:none}
+.og input:focus,.og select:focus{border-color:var(--red)}
+.og select option{background:var(--surf2);font-size:16px}
+.omr{background:var(--red);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:10px;position:relative;overflow:hidden}
+.omr::before{content:'1RM';position:absolute;right:-4px;top:-8px;font-family:'Barlow Condensed',sans-serif;font-size:72px;font-weight:900;color:rgba(0,0,0,0.12);pointer-events:none;letter-spacing:2px}
+.ol{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.6);text-transform:uppercase;margin-bottom:3px}
+.ovr{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.ov{font-family:'Barlow Condensed',sans-serif;font-size:66px;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px}
+.ovu{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:rgba(255,255,255,.65)}
+.otbl{display:flex;flex-direction:column}
+.orow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--brd)}
+.orow:last-child{border-bottom:none}
+.op{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--txt2);width:34px;flex-shrink:0}
+.orps{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--txt);width:46px;flex-shrink:0}
+.ob{flex:1;height:3px;background:var(--surf2);border-radius:2px;overflow:hidden}
+.obf{height:100%;background:var(--red);border-radius:2px;transition:width .5s}
+.owt{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--chalk);width:68px;text-align:right;flex-shrink:0}
+
+.wu-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--brd)}
+.wu-row:last-child{border-bottom:none;padding-bottom:4px}
+.wu-set{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--txt2);width:46px;flex-shrink:0;padding-top:3px}
+.wu-wt{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;color:var(--chalk);line-height:1.1}
+.wu-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.wu-pct{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2);background:var(--surf2);border:1px solid var(--brd2);border-radius:4px;padding:2px 6px}
+.wu-reps{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--red2)}
+
+.rpe-result-big{font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:900;color:var(--red2);line-height:1;letter-spacing:-1px;text-align:center;padding:12px 0 4px}
+.rpe-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--txt2);text-align:center;margin-bottom:10px}
+.rpe-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--brd)}
+.rpe-row:last-child{border-bottom:none}
+.rpe-lbl{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--txt2);flex:1}
+.rpe-val{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--chalk);text-align:right}
+
+.meet-lift-name{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.meet-lift-name::after{content:'';flex:1;height:1px;background:var(--brd)}
+.attempts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.att-card{background:var(--surf2);border:1px solid var(--brd2);border-radius:8px;padding:10px 6px;text-align:center}
+.att-card.best{border-color:var(--gold)}
+.att-num{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:4px}
+.att-wt{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--chalk);line-height:1}
+.att-note{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--txt2);margin-top:3px}
+.att-note.gold{color:var(--gold)}
+.meet-total-card{background:var(--red);border-radius:var(--r);padding:16px;text-align:center;margin-top:10px;margin-bottom:10px}
+.meet-total-lbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:2px}
+.meet-total-val{font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px}
+
+.sg{margin-bottom:18px}
+.sgt{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--txt3);margin-bottom:7px;padding-left:2px}
+.sr2{background:var(--surf);border:1px solid var(--brd);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.sn{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--chalk)}
+.ss{font-size:11px;color:var(--txt2);margin-top:1px}
+.si{background:var(--surf2);border:1px solid var(--brd2);border-radius:6px;padding:7px 10px;font-family:'Share Tech Mono',monospace;font-size:16px;color:var(--chalk);width:74px;text-align:center;outline:none}
+.si:focus{border-color:var(--red)}
+.tgl{width:44px;height:25px;background:var(--brd2);border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tgl.on{background:var(--red)}
+.tgk{width:19px;height:19px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tgl.on .tgk{transform:translateX(19px)}
+.ptr{display:flex;align-items:center;gap:10px}
+.ptc{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;flex-shrink:0;border:2px solid rgba(255,255,255,0.08)}
+
+/* install banner */
+.install-banner{display:none;background:var(--surf);border:1px solid var(--gold);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;flex-direction:row;align-items:center;gap:12px}
+.install-banner.show{display:flex}
+.install-txt{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--chalk);line-height:1.3}
+.install-txt span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2);font-weight:400;margin-top:2px}
+.install-btn{background:var(--gold);color:#000;border:none;border-radius:6px;padding:8px 14px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.install-close{background:transparent;border:none;color:var(--txt2);font-size:18px;cursor:pointer;flex-shrink:0;padding:2px}
+
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav);background:var(--bg2);border-top:1px solid var(--brd);display:flex;z-index:100}
+.navb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:transparent;cursor:pointer;color:var(--txt3);font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;transition:color .15s;position:relative;padding:0 2px}
+.navb.on{color:var(--red)}
+.navb.on::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--red);border-radius:0 0 2px 2px}
+.nvi{font-size:18px;line-height:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="htop">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><rect x="1" y="10.5" width="3.5" height="3" rx="0.5"/><rect x="4.5" y="9" width="2" height="6" rx="0.5"/><rect x="6.5" y="11" width="11" height="2" rx="0.5"/><rect x="17.5" y="9" width="2" height="6" rx="0.5"/><rect x="19.5" y="10.5" width="3.5" height="3" rx="0.5"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">IRON <em>ORACLE</em></div>
+        <div class="logo-sub">Powerlifting Calculator</div>
+      </div>
+    </div>
+    <div class="utog">
+      <button class="ubtn2 on" onclick="setUnit('kg')">KG</button>
+      <button class="ubtn2" onclick="setUnit('lb')">LB</button>
+    </div>
+  </div>
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabRow">
+      <button class="tab on"  onclick="show('load')">Load</button>
+      <button class="tab"     onclick="show('reverse')">Reverse</button>
+      <button class="tab"     onclick="show('orm')">1RM</button>
+      <button class="tab"     onclick="show('warmup')">Warmup</button>
+      <button class="tab"     onclick="show('rpe')">RPE</button>
+      <button class="tab"     onclick="show('meet')">Meet</button>
+      <button class="tab"     onclick="show('settings')">⚙ Set</button>
+    </div>
+  </div>
+</header>
+
+<div class="scr">
+<main>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <div class="install-txt">Install Iron Oracle
+    <span>Add to home screen for offline use</span>
+  </div>
+  <button class="install-btn" onclick="doInstall()">Install</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- LOAD -->
+<div id="s-load" class="sc on">
+  <div class="card">
+    <div class="clbl">Target Weight</div>
+    <div class="wdb"><div class="wn" id="wn">0</div><div class="wu" id="wu">KG</div></div>
+    <div class="npad">
+      <button class="nb" onclick="np('1')">1</button><button class="nb" onclick="np('2')">2</button><button class="nb" onclick="np('3')">3</button>
+      <button class="nb" onclick="np('4')">4</button><button class="nb" onclick="np('5')">5</button><button class="nb" onclick="np('6')">6</button>
+      <button class="nb" onclick="np('7')">7</button><button class="nb" onclick="np('8')">8</button><button class="nb" onclick="np('9')">9</button>
+      <button class="nb" onclick="np('.')">.</button><button class="nb" onclick="np('0')">0</button><button class="nb del" onclick="np('del')">⌫</button>
+    </div>
+  </div>
+  <div class="bbc"><canvas id="cvLoad" width="900" height="260"></canvas></div>
+  <div class="card">
+    <div class="plh"><div class="plh-l">Plates per side</div><div class="plh-r" id="ltot">—</div></div>
+    <div id="pgrid"><div class="empty"><span class="ei">🏋️</span>Enter weight above</div></div>
+    <div class="bdr" id="bdr" style="display:none">
+      <span class="bdc" id="bd1"></span><span class="bdc" id="bd2" style="display:none"></span><span class="bdc" id="bd3"></span>
+    </div>
+  </div>
+</div>
+
+<!-- REVERSE -->
+<div id="s-reverse" class="sc">
+  <div class="rtc">
+    <div class="rtl">Total on bar</div>
+    <div class="rtr"><div class="rtv" id="rvtot">0</div><div class="rtu" id="rvunit">KG</div></div>
+    <div class="rt-tags" id="rvtags"></div>
+  </div>
+  <div class="bbc"><canvas id="cvRev" width="900" height="260"></canvas></div>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button class="ubtn" style="flex:1" onclick="rvUndo()">↩ Undo</button>
+    <button class="clr-btn" style="flex:1" onclick="rvClear()">✕ Clear Bar</button>
+  </div>
+  <div class="card">
+    <div class="clbl">Tap to add plates (per side)</div>
+    <div class="rpg" id="rvgrid"></div>
+  </div>
+</div>
+
+<!-- 1RM -->
+<div id="s-orm" class="sc">
+  <div class="card">
+    <div class="clbl">Rep Max Calculator</div>
+    <div class="oi">
+      <div class="og"><label>Weight Lifted</label><input type="number" id="ow" placeholder="100" oninput="calcORM()" inputmode="decimal"></div>
+      <div class="og"><label>Reps Done</label><input type="number" id="or2" placeholder="5" min="1" max="20" oninput="calcORM()" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div id="ormBlk" style="display:none">
+    <div class="omr"><div class="ol">Estimated 1 Rep Max</div><div class="ovr"><div class="ov" id="ov">—</div><div class="ovu" id="ovu">KG</div></div></div>
+    <div class="card"><div class="clbl">Percentage Table</div><div class="otbl" id="otbl"></div></div>
+  </div>
+</div>
+
+<!-- WARMUP -->
+<div id="s-warmup" class="sc">
+  <div class="card">
+    <div class="clbl">Working Weight</div>
+    <div class="oi">
+      <div class="og"><label>Weight</label><input type="number" id="wuW" placeholder="200" oninput="calcWarmup()" inputmode="decimal"></div>
+      <div class="og"><label>Warmup Sets</label>
+        <select id="wuSets" onchange="calcWarmup()">
+          <option value="4">4 sets</option>
+          <option value="5" selected>5 sets</option>
+          <option value="6">6 sets</option>
+          <option value="7">7 sets</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div id="wuBlk" style="display:none">
+    <div class="card"><div class="clbl">Warmup Protocol</div><div id="wuTable"></div></div>
+  </div>
+</div>
+
+<!-- RPE -->
+<div id="s-rpe" class="sc">
+  <div class="card">
+    <div class="clbl">RPE / RIR Calculator</div>
+    <div class="oi">
+      <div class="og"><label>Weight Used</label><input type="number" id="rpeW" placeholder="180" oninput="calcRPE()" inputmode="decimal"></div>
+      <div class="og"><label>Reps</label><input type="number" id="rpeR" placeholder="3" min="1" max="12" oninput="calcRPE()" inputmode="numeric"></div>
+    </div>
+    <div class="og" style="margin-top:8px">
+      <label>RPE</label>
+      <select id="rpeVal" onchange="calcRPE()" style="width:100%;background:var(--surf2);border:1px solid var(--brd2);border-radius:8px;padding:11px 12px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--chalk);outline:none;appearance:none">
+        <option value="10">RPE 10 — Max (0 RIR)</option>
+        <option value="9.5">RPE 9.5 — 0–1 RIR</option>
+        <option value="9" selected>RPE 9 — 1 rep left</option>
+        <option value="8.5">RPE 8.5 — 1–2 RIR</option>
+        <option value="8">RPE 8 — 2 reps left</option>
+        <option value="7.5">RPE 7.5 — 2–3 RIR</option>
+        <option value="7">RPE 7 — 3 reps left</option>
+        <option value="6">RPE 6 — 4 reps left</option>
+      </select>
+    </div>
+  </div>
+  <div id="rpeBlk" style="display:none">
+    <div class="card">
+      <div class="clbl">Estimated 1RM &amp; Targets</div>
+      <div class="rpe-result-big" id="rpeMax">—</div>
+      <div class="rpe-sub" id="rpeSub"></div>
+      <div id="rpeTable"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MEET -->
+<div id="s-meet" class="sc">
+  <div class="card">
+    <div class="clbl">Meet Attempt Planner</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2);margin-bottom:14px;line-height:1.6">Enter your expected max for each lift and we'll plan your 3 attempts.</div>
+    <div style="margin-bottom:14px">
+      <div class="meet-lift-name">🦵 Squat</div>
+      <div class="og"><label>Expected Max</label><input type="number" id="mSq" placeholder="220" oninput="calcMeet()" inputmode="decimal"></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="meet-lift-name">🤜 Bench Press</div>
+      <div class="og"><label>Expected Max</label><input type="number" id="mBp" placeholder="150" oninput="calcMeet()" inputmode="decimal"></div>
+    </div>
+    <div>
+      <div class="meet-lift-name">⬆️ Deadlift</div>
+      <div class="og"><label>Expected Max</label><input type="number" id="mDl" placeholder="270" oninput="calcMeet()" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div id="meetBlk" style="display:none">
+    <div class="card" id="meetAttempts"></div>
+    <div class="meet-total-card">
+      <div class="meet-total-lbl">Projected Total</div>
+      <div style="display:flex;align-items:baseline;justify-content:center;gap:6px">
+        <div class="meet-total-val" id="meetTotal">—</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:rgba(255,255,255,.65)" id="meetUnit">KG</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="s-settings" class="sc">
+  <div class="sg">
+    <div class="sgt">Equipment</div>
+    <div class="sr2"><div><div class="sn">Bar Weight</div><div class="ss">Olympic = 20 kg / 45 lb</div></div><input class="si" type="number" id="sBar" value="20" oninput="updS()"></div>
+    <div class="sr2"><div><div class="sn">Collar Weight</div><div class="ss">Per collar (×2 total)</div></div><input class="si" type="number" id="sCol" value="0" step="0.5" oninput="updS()"></div>
+  </div>
+  <div class="sg"><div class="sgt">Available Plates</div><div id="ptList"></div></div>
+  <div class="sg">
+    <div class="sgt">Install App</div>
+    <div class="sr2" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div class="sn">Add to Home Screen</div>
+      <div class="ss">On Android: tap ⋮ menu in Chrome → "Add to Home screen"<br>On iOS: tap Share → "Add to Home Screen"</div>
+      <button class="install-btn" style="margin-top:4px;width:100%" onclick="doInstall()">⬇ Install Iron Oracle</button>
+    </div>
+  </div>
+  <div class="sg">
+    <div class="sgt">About</div>
+    <div class="sr2" style="flex-direction:column;align-items:flex-start;gap:3px">
+      <div class="sn">Iron Oracle v2.0</div>
+      <div class="ss">Powerlifting calculator · Eleiko IPF spec · Works offline</div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<nav class="bnav">
+  <button class="navb on"  onclick="show('load')"     id="nv-load">    <span class="nvi">🏋️</span>Load</button>
+  <button class="navb"     onclick="show('reverse')"  id="nv-reverse"> <span class="nvi">🔄</span>Reverse</button>
+  <button class="navb"     onclick="show('orm')"      id="nv-orm">     <span class="nvi">💪</span>1RM</button>
+  <button class="navb"     onclick="show('warmup')"   id="nv-warmup">  <span class="nvi">🔥</span>Warmup</button>
+  <button class="navb"     onclick="show('rpe')"      id="nv-rpe">     <span class="nvi">📊</span>RPE</button>
+  <button class="navb"     onclick="show('meet')"     id="nv-meet">    <span class="nvi">🏆</span>Meet</button>
+  <button class="navb"     onclick="show('settings')" id="nv-settings"><span class="nvi">⚙️</span>Set</button>
+</nav>
+
+<script>
+// ── STATE ──────────────────────────────────────────
+let unit='kg', barW=20, colW=0, inp='', rvPl=[];
+let deferredInstall=null;
+
+const KG=[
+  {v:25,  c:'#B71C1C',h:'#EF5350',lbl:'25'},
+  {v:20,  c:'#0D47A1',h:'#42A5F5',lbl:'20'},
+  {v:15,  c:'#E65100',h:'#FFA726',lbl:'15'},
+  {v:10,  c:'#1B5E20',h:'#66BB6A',lbl:'10'},
+  {v:5,   c:'#1c1c1c',h:'#555555',lbl:'5'},
+  {v:2.5, c:'#9E9E9E',h:'#E0E0E0',lbl:'2.5'},
+  {v:1.25,c:'#4E342E',h:'#8D6E63',lbl:'1.25'},
+  {v:0.5, c:'#4A148C',h:'#9C27B0',lbl:'0.5'},
+];
+const LB=[
+  {v:45,  c:'#B71C1C',h:'#EF5350',lbl:'45'},
+  {v:35,  c:'#0D47A1',h:'#42A5F5',lbl:'35'},
+  {v:25,  c:'#E65100',h:'#FFA726',lbl:'25'},
+  {v:10,  c:'#1B5E20',h:'#66BB6A',lbl:'10'},
+  {v:5,   c:'#1c1c1c',h:'#555555',lbl:'5'},
+  {v:2.5, c:'#9E9E9E',h:'#E0E0E0',lbl:'2.5'},
+  {v:1.25,c:'#4E342E',h:'#8D6E63',lbl:'1.25'},
+];
+let enKg=new Set([25,20,15,10,5,2.5,1.25,0.5]);
+let enLb=new Set([45,35,25,10,5,2.5,1.25]);
+const pl=()=>unit==='kg'?KG:LB;
+const en=()=>unit==='kg'?enKg:enLb;
+
+// ── PWA INSTALL ────────────────────────────────────
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstall=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+  deferredInstall=null;
+});
+function doInstall(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(()=>{deferredInstall=null;});
+  } else {
+    alert('To install:\n\nAndroid Chrome: tap the ⋮ menu → "Add to Home screen"\n\niOS Safari: tap the Share button → "Add to Home Screen"');
+  }
+}
+function dismissInstall(){document.getElementById('installBanner').classList.remove('show');}
+
+// ── SERVICE WORKER (inline via blob) ──────────────
+// Caches the page for offline use
+const SW_CODE=`
+const CACHE='iron-oracle-v1';
+const FILES=[self.registration.scope];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const rc=res.clone();caches.open(CACHE).then(c=>c.put(e.request,rc));}return res;}).catch(()=>caches.match('/'))));});
+`;
+if('serviceWorker' in navigator){
+  const blob=new Blob([SW_CODE],{type:'application/javascript'});
+  const url=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url,{scope:'./'}).catch(()=>{});
+}
+
+// ── BARBELL RENDERER ───────────────────────────────
+function drawBB(id,seq){
+  const cv=document.getElementById(id);if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cy=H/2;
+  const pmax=H*0.80;
+  const sd=Math.max(10,Math.round(pmax*(50/450)));
+  const shd=Math.max(6,Math.round(sd*(29/50)));
+  const fld=Math.max(14,Math.round(sd*1.5));
+  const ecd=Math.max(16,Math.round(sd*1.6));
+  const svy=cy-sd/2,shy=cy-shd/2,capy=cy-ecd/2,fly=cy-fld/2;
+  const mg=18,TW=W-mg*2;
+  const slvp=Math.round(TW*(433/2200));
+  const flp=Math.max(4,Math.round(TW*(12/2200)));
+  const ecp=Math.max(12,Math.round(TW*(38/2200)));
+  const grp=TW-2*(slvp+flp+ecp);
+  const ecLx=mg,slLx=ecLx+ecp,fLx=slLx+slvp;
+  const gLx=fLx+flp,gRx=gLx+grp,fRx=gRx,slRx=fRx+flp,ecRx=slRx+slvp;
+  function cy2(y,h,t,m,d){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,d);g.addColorStop(0.08,t);g.addColorStop(0.35,m);g.addColorStop(0.65,m);g.addColorStop(0.92,t);g.addColorStop(1,d);return g;}
+  function cs(y,h,b=1){return cy2(y,h,`rgb(${Math.round(220*b)},${Math.round(220*b)},${Math.round(220*b)})`,`rgb(${Math.round(145*b)},${Math.round(145*b)},${Math.round(148*b)})`,`rgb(${Math.round(38*b)},${Math.round(38*b)},${Math.round(40*b)})`);}
+  ctx.fillStyle=cs(svy,sd,1.1);rr(ctx,slLx,svy,slvp,sd,3);ctx.fill();
+  ctx.fillStyle=cs(svy,sd,1.1);rr(ctx,slRx,svy,slvp,sd,3);ctx.fill();
+  ctx.fillStyle=cy2(shy,shd,'#b8b8b8','#888','#2a2a2a');rr(ctx,gLx,shy,grp,shd,2);ctx.fill();
+  const kS=gLx+Math.round(grp*0.06),kE=gRx-Math.round(grp*0.06);
+  const ckw=Math.round(grp*0.04),ckx=gLx+grp/2-ckw/2;
+  ctx.save();ctx.beginPath();rr(ctx,kS,shy+1,kE-kS,shd-2,0);ctx.clip();
+  ctx.strokeStyle='rgba(0,0,0,0.28)';ctx.lineWidth=0.7;
+  for(let x=kS-shd;x<kE+shd;x+=3.5){ctx.beginPath();ctx.moveTo(x,shy);ctx.lineTo(x+shd,shy+shd);ctx.stroke();ctx.beginPath();ctx.moveTo(x,shy+shd);ctx.lineTo(x+shd,shy);ctx.stroke();}
+  ctx.restore();
+  [[kS-5,5],[kE,5],[ckx,ckw]].forEach(([rx,rw])=>{ctx.fillStyle='rgba(0,0,0,0.22)';rr(ctx,rx,shy,rw,shd,1);ctx.fill();});
+  const rdMap={25:450,20:450,15:400,10:325,5:231,2.5:210,1.25:160,0.5:130,45:450,35:430};
+  const pw=Math.max(12,Math.round(sd*0.55)),pg2=1;
+  let lx=fLx,rx=fRx+flp;
+  for(const p of seq){
+    const rd=rdMap[p.v]||(pmax*Math.pow(p.v/(unit==='kg'?25:45),0.5));
+    const ph=Math.round(pmax*(rd/450)),py=cy-ph/2;
+    const pg=ctx.createLinearGradient(0,py,0,py+ph);
+    pg.addColorStop(0,dk(p.c,0.5));pg.addColorStop(0.06,p.h);pg.addColorStop(0.18,p.c);pg.addColorStop(0.5,dk(p.c,0.12));pg.addColorStop(0.82,p.c);pg.addColorStop(0.94,p.h);pg.addColorStop(1,dk(p.c,0.5));
+    if(lx-pw>=slLx-2){ctx.fillStyle=pg;rr(ctx,lx-pw,py,pw,ph,3);ctx.fill();hub(ctx,lx-pw+pw/2,cy,Math.min(4,pw*0.22));lx-=pw+pg2;}
+    if(rx+pw<=slRx+slvp+2){ctx.fillStyle=pg;rr(ctx,rx,py,pw,ph,3);ctx.fill();hub(ctx,rx+pw/2,cy,Math.min(4,pw*0.22));rx+=pw+pg2;}
+  }
+  function fl(fx,fw){const fg=ctx.createLinearGradient(0,fly,0,fly+fld);fg.addColorStop(0,'#2a2a2a');fg.addColorStop(0.08,'#e0e0e0');fg.addColorStop(0.5,'#aaa');fg.addColorStop(0.92,'#e0e0e0');fg.addColorStop(1,'#2a2a2a');ctx.fillStyle=fg;rr(ctx,fx,fly,fw,fld,2);ctx.fill();}
+  fl(fLx,flp+1);fl(fRx-1,flp+1);
+  function ec(ex,ew){const eg=ctx.createLinearGradient(0,capy,0,capy+ecd);eg.addColorStop(0,'#111');eg.addColorStop(0.08,'#ccc');eg.addColorStop(0.5,'#999');eg.addColorStop(0.92,'#ccc');eg.addColorStop(1,'#111');ctx.fillStyle=eg;rr(ctx,ex,capy,ew,ecd,4);ctx.fill();const gw=Math.round(ew*0.45),gx=ex+(ew-gw)/2;const gg=ctx.createLinearGradient(0,capy+2,0,capy+ecd-2);gg.addColorStop(0,'#7a5c00');gg.addColorStop(0.5,'#C9A84C');gg.addColorStop(1,'#7a5c00');ctx.fillStyle=gg;rr(ctx,gx,capy+2,gw,ecd-4,3);ctx.fill();}
+  ec(ecLx,ecp);ec(ecRx,ecp);
+}
+function hub(ctx,cx,cy,r){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fill();}
+function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function dk(h,a){let c=h.replace('#','');if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];const r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);return '#'+[r,g,b].map(v=>Math.max(0,Math.round(v*(1-a))).toString(16).padStart(2,'0')).join('');}
+
+// ── PLATE CALC ─────────────────────────────────────
+function calcPl(sw){const plates=pl().filter(p=>en().has(p.v));const res=[];let rem=Math.round(sw*1000)/1000;for(const p of plates){const n=Math.floor(rem/p.v+1e-9);if(n>0){res.push({...p,count:n});rem=Math.round((rem-n*p.v)*1000)/1000;}}return res;}
+function toSeq(r){const s=[];for(const p of r)for(let i=0;i<p.count;i++)s.push(p);return s;}
+
+// ── LOAD ───────────────────────────────────────────
+function np(k){
+  if(k==='del'){inp=inp.slice(0,-1);}
+  else if(k==='.'){if(inp.includes('.'))return;if(!inp)inp='0';inp+='.';}
+  else{if(inp==='0')inp='';if(inp.length>=7)return;const di=inp.indexOf('.');if(di!==-1&&inp.length-di>2)return;inp+=k;}
+  refLoad();
+}
+function refLoad(){
+  const raw=inp||'0',tgt=parseFloat(raw)||0;
+  const el=document.getElementById('wn');
+  el.textContent=raw||'0';el.classList.toggle('on',tgt>0);
+  document.getElementById('wu').textContent=unit.toUpperCase();
+  const col2=colW*2,sw=Math.max(0,(tgt-barW-col2)/2);
+  const pr=calcPl(sw),pt=pr.reduce((a,p)=>a+p.v*p.count,0);
+  const at=barW+col2+pt*2;
+  document.getElementById('ltot').textContent=tgt>0?(at+' '+unit):'—';
+  const bdrEl=document.getElementById('bdr');
+  if(tgt>0){bdrEl.style.display='flex';document.getElementById('bd1').textContent=`Bar: ${barW}${unit}`;const b2=document.getElementById('bd2');if(colW>0){b2.style.display='';b2.textContent=`Collars: ${col2}${unit}`;}else b2.style.display='none';document.getElementById('bd3').textContent=`Plates: ${pt*2}${unit}`;}else bdrEl.style.display='none';
+  renderGrid(pr,tgt,sw);drawBB('cvLoad',toSeq(pr));
+}
+function renderGrid(pr,tgt,sw){
+  const g=document.getElementById('pgrid');
+  if(tgt<=0){g.innerHTML='<div class="empty"><span class="ei">🏋️</span>Enter weight above</div>';return;}
+  if(!pr.length){g.innerHTML=`<div class="empty"><span class="ei">📊</span>${sw<=0?'Bar only':'Cannot reach this weight'}</div>`;return;}
+  g.innerHTML=pr.map(p=>{
+    const tc=p.c==='#9E9E9E'?'#111':'#fff';
+    const pips=Math.min(p.count,6),over=p.count>6?`<span class="pio">+${p.count-6}</span>`:'';
+    return `<div class="pr"><div class="pc" style="background:${p.c};color:${tc}">${p.lbl}</div><div class="pm"><div class="pn">${p.v} ${unit}</div><span class="ps">×${p.count} per side</span></div><div class="pips">${Array.from({length:pips},()=>`<div class="pip" style="background:${p.c}"></div>`).join('')}${over}</div></div>`;
+  }).join('');
+}
+
+// ── REVERSE ────────────────────────────────────────
+function bldRvGrid(){document.getElementById('rvgrid').innerHTML=pl().filter(p=>en().has(p.v)).map(p=>{const tc=p.c==='#9E9E9E'?'#111':'#fff';return `<div class="rpb" onclick="rvAdd(${p.v})" style="border-color:${p.c}55"><div class="rpc" style="background:${p.c};color:${tc}">${p.lbl}</div><div class="rpv">${p.v} ${unit}</div></div>`;}).join('');}
+function rvAdd(v){const p=pl().find(x=>x.v===v);if(p){rvPl.push(p);refRv();}}
+function rvUndo(){rvPl.pop();refRv();}
+function rvClear(){rvPl=[];refRv();}
+function refRv(){
+  const col2=colW*2,pw=rvPl.reduce((a,p)=>a+p.v,0)*2;
+  const tot=Math.round((barW+col2+pw)*100)/100;
+  document.getElementById('rvtot').textContent=tot;
+  document.getElementById('rvunit').textContent=unit.toUpperCase();
+  const cnts={};rvPl.forEach(p=>{if(!cnts[p.v])cnts[p.v]={p,n:0};cnts[p.v].n++;});
+  document.getElementById('rvtags').innerHTML=Object.values(cnts).sort((a,b)=>b.p.v-a.p.v).map(({p,n})=>{const tc=p.c==='#9E9E9E'?'#111':'#fff';return `<div class="rt-tag" style="background:${p.c}22;border-color:${p.c}55;color:${tc}">${p.v}${unit} ×${n}</div>`;}).join('');
+  drawBB('cvRev',[...rvPl]);bldRvGrid();
+}
+
+// ── 1RM ────────────────────────────────────────────
+function calcORM(){
+  const w=parseFloat(document.getElementById('ow').value);
+  const r=parseInt(document.getElementById('or2').value);
+  const b=document.getElementById('ormBlk');
+  if(!w||!r||r<1||r>20){b.style.display='none';return;}
+  b.style.display='block';
+  const orm=r===1?w:Math.round(w*(1+r/30)*4)/4;
+  document.getElementById('ov').textContent=orm;
+  document.getElementById('ovu').textContent=unit.toUpperCase();
+  document.getElementById('otbl').innerHTML=[[100,1],[95,1],[90,2],[85,3],[80,5],[75,6],[70,8],[65,10],[60,12]].map(([pct,reps])=>{
+    const wt=Math.round(orm*pct/100*4)/4;
+    return `<div class="orow"><div class="op">${pct}%</div><div class="orps">${reps}r</div><div class="ob"><div class="obf" style="width:${pct}%"></div></div><div class="owt">${wt} ${unit}</div></div>`;
+  }).join('');
+}
+
+// ── WARMUP ─────────────────────────────────────────
+function calcWarmup(){
+  const w=parseFloat(document.getElementById('wuW').value);
+  const sets=parseInt(document.getElementById('wuSets').value)||5;
+  const b=document.getElementById('wuBlk');
+  if(!w||w<=0){b.style.display='none';return;}
+  b.style.display='block';
+  const protos={4:[.4,.6,.75,.9],5:[.35,.5,.65,.8,.9],6:[.3,.45,.6,.72,.82,.9],7:[.3,.4,.52,.63,.73,.83,.9]};
+  const repMap={4:[5,3,2,1],5:[5,5,3,2,1],6:[5,4,3,2,2,1],7:[5,5,4,3,2,2,1]};
+  const pcts=protos[sets]||protos[5];
+  const reps=repMap[sets]||repMap[5];
+  document.getElementById('wuTable').innerHTML=pcts.map((pct,i)=>{
+    const wt=Math.round(w*pct*4)/4;
+    const isBar=wt<=barW;
+    const display=isBar?`${barW} ${unit}`:`${wt} ${unit}`;
+    const pr=isBar?[]:calcPl(Math.max(0,(wt-barW-colW*2)/2));
+    const plateStr=isBar?'empty bar':pr.length?pr.map(p=>`${p.v}×${p.count}`).join(' + '):'bar only';
+    return `<div class="wu-row">
+      <div class="wu-set">Set ${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div class="wu-wt">${display}</div>
+        <span class="ps">${plateStr} per side</span>
+      </div>
+      <div class="wu-right">
+        <span class="wu-pct">${Math.round(pct*100)}%</span>
+        <span class="wu-reps">${reps[i]}r</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RPE ────────────────────────────────────────────
+const RPE_T={
+  10: [1.000,0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.680],
+  9.5:[0.978,0.939,0.907,0.878,0.849,0.823,0.798,0.773,0.750,0.727,0.695,0.669],
+  9:  [0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.680,0.653],
+  8.5:[0.939,0.907,0.878,0.849,0.823,0.798,0.773,0.750,0.727,0.705,0.673,0.647],
+  8:  [0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.716,0.694,0.663,0.637],
+  7.5:[0.907,0.878,0.849,0.823,0.798,0.773,0.750,0.727,0.705,0.683,0.653,0.627],
+  7:  [0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.716,0.694,0.672,0.643,0.618],
+  6:  [0.863,0.837,0.811,0.786,0.762,0.739,0.716,0.694,0.672,0.651,0.622,0.598],
+};
+function calcRPE(){
+  const w=parseFloat(document.getElementById('rpeW').value);
+  const r=parseInt(document.getElementById('rpeR').value);
+  const rpe=parseFloat(document.getElementById('rpeVal').value);
+  const b=document.getElementById('rpeBlk');
+  if(!w||!r||r<1||r>12){b.style.display='none';return;}
+  b.style.display='block';
+  const row=RPE_T[rpe]||RPE_T[9];
+  const mult=row[r-1]||row[0];
+  const e1rm=Math.round(w/mult*4)/4;
+  document.getElementById('rpeMax').textContent=e1rm+' '+unit;
+  document.getElementById('rpeSub').textContent=`${w}${unit} × ${r}r @ RPE ${rpe} → e1RM`;
+  const combos=[[10,1,'Max single'],[9,1,'Heavy single'],[9,3,'Heavy triple'],[8,3,'Moderate triple'],[8,5,'Working set'],[7,5,'Volume set']];
+  document.getElementById('rpeTable').innerHTML=combos.map(([tr,treps,desc])=>{
+    const trow=RPE_T[tr]||RPE_T[9];
+    const twt=Math.round(e1rm*(trow[treps-1]||trow[0])*4)/4;
+    return `<div class="rpe-row"><div class="rpe-lbl">RPE ${tr} × ${treps}r<br><span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--txt2)">${desc}</span></div><div class="rpe-val">${twt} ${unit}</div></div>`;
+  }).join('');
+}
+
+// ── MEET ───────────────────────────────────────────
+function calcMeet(){
+  const sq=parseFloat(document.getElementById('mSq').value);
+  const bp=parseFloat(document.getElementById('mBp').value);
+  const dl=parseFloat(document.getElementById('mDl').value);
+  const b=document.getElementById('meetBlk');
+  if(!sq&&!bp&&!dl){b.style.display='none';return;}
+  b.style.display='block';
+  const rd=v=>Math.round(v/2.5)*2.5;
+  const lifts=[{name:'Squat',max:sq,icon:'🦵'},{name:'Bench',max:bp,icon:'🤜'},{name:'Deadlift',max:dl,icon:'⬆️'}];
+  let html='',total=0;
+  lifts.forEach(({name,max,icon})=>{
+    if(!max||max<=0)return;
+    const a1=rd(max*.920),a2=rd(max*.980),a3=rd(max*1.030);
+    total+=a2;
+    html+=`<div style="margin-bottom:16px">
+      <div class="meet-lift-name">${icon} ${name}</div>
+      <div class="attempts-grid">
+        <div class="att-card"><div class="att-num">1st</div><div class="att-wt">${a1}</div><div class="att-note">${Math.round(a1/max*100)}% · Opener</div></div>
+        <div class="att-card best"><div class="att-num">2nd</div><div class="att-wt">${a2}</div><div class="att-note gold">${Math.round(a2/max*100)}% · Target</div></div>
+        <div class="att-card"><div class="att-num">3rd</div><div class="att-wt">${a3}</div><div class="att-note">${Math.round(a3/max*100)}% · PR</div></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('meetAttempts').innerHTML=`<div class="clbl">Attempt Selection</div>${html}`;
+  document.getElementById('meetTotal').textContent=total>0?total:'—';
+  document.getElementById('meetUnit').textContent=unit.toUpperCase();
+}
+
+// ── SETTINGS ───────────────────────────────────────
+function renderPT(){
+  document.getElementById('ptList').innerHTML=pl().map(p=>{
+    const tc=p.c==='#9E9E9E'?'#111':'#fff';
+    return `<div class="sr2"><div class="ptr"><div class="ptc" style="background:${p.c};color:${tc}">${p.lbl}</div><div><div class="sn">${p.v} ${unit}</div></div></div><div class="tgl ${en().has(p.v)?'on':''}" onclick="togP(${p.v})"><div class="tgk"></div></div></div>`;
+  }).join('');
+}
+function togP(v){const s=en();if(s.has(v))s.delete(v);else s.add(v);renderPT();refLoad();refRv();}
+function updS(){barW=parseFloat(document.getElementById('sBar').value)||20;colW=parseFloat(document.getElementById('sCol').value)||0;refLoad();refRv();}
+
+// ── NAV ────────────────────────────────────────────
+const SCREENS=['load','reverse','orm','warmup','rpe','meet','settings'];
+function show(name){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.navb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('on');
+  SCREENS.forEach((n,i)=>{if(n===name)document.querySelectorAll('.tab')[i]?.classList.add('on');});
+  const nvEl=document.getElementById('nv-'+name);
+  if(nvEl)nvEl.classList.add('on');
+  if(name==='load'){const t=parseFloat(inp)||0;drawBB('cvLoad',toSeq(calcPl(Math.max(0,(t-barW-colW*2)/2))));}
+  if(name==='reverse')drawBB('cvRev',[...rvPl]);
+}
+function setUnit(u){
+  unit=u;barW=u==='kg'?20:45;colW=0;
+  document.getElementById('sBar').value=barW;
+  document.getElementById('sCol').value=0;
+  document.querySelectorAll('.ubtn2').forEach(b=>b.classList.toggle('on',b.textContent===u.toUpperCase()));
+  inp='';rvPl=[];renderPT();refLoad();refRv();
+}
+
+// ── INIT ───────────────────────────────────────────
+renderPT();refLoad();refRv();
+</script>
+</body>
+</html>
